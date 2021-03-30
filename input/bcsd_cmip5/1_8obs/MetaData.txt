@@ -1,0 +1,26 @@
+Product:               Maurer2002 Gridded Observed
+Variables:             Tavg      Prcp      tasmin    tasmax    
+ Statistics:           Spatial Mean
+Period:                1950Jan through 1999Dec
+Resolution:            1/8 degree
+Latitude bounds:       (38.0, 40.0)
+Longitude bounds:      (-79.625, -76.875)
+Area within bounds:    52849 km^2 (approx)
+Dimensions:         
+ Times:                600
+ Latitudes:            16
+ Longitudes:           22
+
+Catchment Info (based on 1/8 degree cells):
+ Outlet cell:          (38.9375, -77.1875)
+ Trib cells:           197
+ Trib area (approx):   29515 km^2
+
+Global attributes
+-----------------
+Conventions:           GDT 1.2
+authors:               E.Maurer,L.Brekke,T.Pruitt
+description:           Gridded observed data
+creation_date:         July-Sept, 2009
+institution:           Santa Clara U., U.S. Bureau of Reclamation, U.S.  Dept.  of Energy
+SurfSgnConvention:     Traditional

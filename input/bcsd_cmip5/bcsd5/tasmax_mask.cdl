@@ -1,0 +1,66 @@
+netcdf tmp_mask.tasmax {
+dimensions:
+	latitude = 16 ;
+	longitude = 22 ;
+variables:
+	float tasmax(latitude, longitude) ;
+		tasmax:_FillValue = 1.e+20f ;
+		tasmax:associated_files = "baseURL: http://cmip-pcmdi.llnl.gov/CMIP5/dataLocation gridspecFile: gridspec_atmos_fx_ACCESS1-0_rcp45_r0i0p0.nc areacella: areacella_fx_ACCESS1-0_rcp45_r0i0p0.nc" ;
+		tasmax:missing_value = 1.e+20f ;
+		tasmax:coordinates = "height" ;
+		tasmax:history = "2012-01-25T07:16:45Z altered by CMOR: Treated scalar dimension: \'height\'. 2012-01-25T07:16:45Z altered by CMOR: replaced missing value flag (-1.07374e+09) with standard missing value (1e+20)." ;
+		tasmax:cell_measures = "area: areacella" ;
+		tasmax:units = "C" ;
+		tasmax:comment = "monthly mean of the daily-maximum near-surface air temperature." ;
+		tasmax:long_name = "Daily Maximum Near-Surface Air Temperature" ;
+		tasmax:standard_name = "air_temperature" ;
+	float latitude(latitude) ;
+		latitude:valid_max = 52.8125f ;
+		latitude:long_name = "Latitude" ;
+		latitude:valid_min = 25.125f ;
+		latitude:units = "degrees_north" ;
+		latitude:axis = "Y" ;
+	float longitude(longitude) ;
+		longitude:long_name = "Longitude" ;
+		longitude:axis = "X" ;
+		longitude:units = "degrees_east" ;
+		longitude:modulo = 360. ;
+		longitude:topology = "circular" ;
+
+// global attributes:
+		:institution = "CSIRO (Commonwealth Scientific and Industrial Research Organisation, Australia), and BOM (Bureau of Meteorology, Australia)" ;
+		:institute_id = "CSIRO-BOM" ;
+		:model_id = "ACCESS1-0" ;
+		:frequency = "mon" ;
+		:experiment = "historical" ;
+		:experiment_id = "historical" ;
+		:parent_experiment = "pre-industrial control" ;
+		:parent_experiment_id = "piControl" ;
+		:parent_experiment_rip = "r1i1p1" ;
+		:creation_date = "Mon Jun 25 13:39:32 PDT 2012" ;
+		:references = "BCSD method: Wood AW, Maurer EP, Kumar A, Lettenmaier DP, 2002, J Geophys Res 107(D20):4429 & \n",
+			"Wood AW, Leung LR, Sridhar V, Lettenmaier DP, 2004, Clim Change 62:189–216\n",
+			"Reference period obs: updated version of Maurer EP, Wood AW, Adam JC, Lettenmaier DP, Nijssen B, 2002, J Climate 15(22):3237–3251, \n",
+			"provided via http://www.engr.scu.edu/~emaurer/gridded_obs/index_gridded_obs.html" ;
+		:contacts = "Bridget Thrasher: bridget@climateanalyticsgroup.org or Ed Maurer: emaurer@scu.edu" ;
+		:documentation = "http://gdo-dcp.ucllnl.org" ;
+data:
+
+ tasmax =
+   _, _, _, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, _, _, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, 
+   _, _, _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
+   _, _, _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, _, _, _, _, _, _, _, _, _, _, 1, 1, 1, 1, 1, 1, _, _, _, _ ;
+}

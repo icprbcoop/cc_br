@@ -1,0 +1,30 @@
+Product:               Bias-Corrected GCM data
+Variables:             tas       pr        tasmin    tasmax    
+ Statistics:           Spatial Mean
+Period:                1950Jan through 2099Dec
+Resolution:            1 degree
+Latitude bounds:       (38.0, 40.0)
+Longitude bounds:      (-80.0, -76.0)
+Area within bounds:    76872 km^2 (approx)
+Dimensions:         
+ Times:                1800
+ Latitudes:            2
+ Longitudes:           4
+ Projections:          231
+
+ This subset request is based on the specification of a tributary area.
+ For 1 & 2 degree products the resulting area is the defined by the
+ bounding box of the 1/8 degree catchment.  Please see the latitude
+ & longitude bounds, and dimensions above for the spatial extent of
+ 1 & 2 degree products, which is a rectangular area (see Area within
+ bounds).  Please note that this rectangular area may be much larger
+ than that of the 1/8 degree catchment.
+
+Global attributes
+-----------------
+Conventions:           GDT 1.2
+authors:               Bridget Thrasher, Ed Maurer
+description:           Bias-corrected GCM data
+creation_date:         2012
+institution:           Climate Analytics Group, Santa Clara U.
+SurfSgnConvention:     Traditional

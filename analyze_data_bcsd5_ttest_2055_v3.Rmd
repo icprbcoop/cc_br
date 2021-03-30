@@ -35,10 +35,16 @@ obs_filter <- "obs_nclim" # this is derived from the NOAA nClimGrid dataset
 # Met data filtering ttest criteria for both p and t
 ttest_crit <- 0.05
 
-# Flow output file version number and date
-output_version <- "v3"
-output_date <- today()
+# climate sensitivity ftn. temperature coefficient
+b_dt0 <- -0.051
+dt_sd <- 0.025
+b_dt <- b_dt0
+# b_dt <- b_dt0 + dt_sd # _higher
+b_dt <- b_dt0 - dt_sd # _lower
 
+# Flow output file version number and date
+output_version <- "v3_2055"
+output_date <- today()
 ```
 
 ```{r setup, include=FALSE}
@@ -761,28 +767,28 @@ met.fannual.df0 <- met.annual.df %>%
                      pltmean = mean(p),
                      pltsd = sd(p),
                      # pltmin = min(p),
-                     plt001 = quantile(p, probs = 0.001, na.rm = TRUE),
+                     plt01 = quantile(p, probs = 0.01, na.rm = TRUE),
                      plt10 = quantile(p, probs = 0.1, na.rm = TRUE),
                      # plt25 = quantile(p, probs = 0.25, na.rm = TRUE),
-                     # plt50 = quantile(p, probs = 0.5, na.rm = TRUE),
+                     plt50 = quantile(p, probs = 0.5, na.rm = TRUE),
                      # plt75 = quantile(p, probs = 0.75, na.rm = TRUE),
                      plt90 = quantile(p, probs = 0.9, na.rm = TRUE),
-                     plt999 = quantile(p, probs = 0.999, na.rm = TRUE),
+                     plt99 = quantile(p, probs = 0.99, na.rm = TRUE),
                      # pltmax = max(p),
                      tltmean = mean(t),
                      tltsd = sd(t),
                      # tltmin = min(t),
-                     tlt001 = quantile(t, probs = 0.001, na.rm = TRUE),
+                     tlt01 = quantile(t, probs = 0.01, na.rm = TRUE),
                      tlt10 = quantile(t, probs = 0.1, na.rm = TRUE),
                      # tlt25 = quantile(t, probs = 0.25, na.rm = TRUE),
-                     # tlt50 = quantile(t, probs = 0.5, na.rm = TRUE),
+                     tlt50 = quantile(t, probs = 0.5, na.rm = TRUE),
                      # tlt75 = quantile(t, probs = 0.75, na.rm = TRUE),
                      tlt90 = quantile(t, probs = 0.9, na.rm = TRUE),
-                     tlt999 = quantile(t, probs = 0.999, na.rm = TRUE),
+                     tlt99 = quantile(t, probs = 0.99, na.rm = TRUE),
                      # tltmax = max(t)
                      ) %>%
-  dplyr::mutate_at(2:8, round, 0) %>%
-  dplyr::mutate_at(9:14, round, 1) %>%
+  dplyr::mutate_at(3:9, round, 0) %>%
+  dplyr::mutate_at(10:16, round, 1) %>%
   dplyr::arrange(era) %>% 
   dplyr::ungroup()
 
@@ -798,10 +804,10 @@ knitr::kable(rcp.fcount.df)
 ```
 
 ```{r}
-
+# Figures 6-1 and 6-2:
 ggplot(data = p_mean_10_90, aes(x = era, y = val))  +
   geom_line(aes(linetype = rcp, colour = stat)) +
-  ggtitle("RCP statistics for long-term means of precipitation") +
+  # ggtitle("RCP statistics for long-term means of precipitation") +
   scale_y_continuous(name = "Precipitation, mm/year", 
                      limits = c(900, 1300), breaks = seq(900, 1300, 100)) +
   scale_x_continuous(name = "Year",
@@ -816,7 +822,7 @@ ggplot(data = p_mean_10_90, aes(x = era, y = val))  +
 
 ggplot(data = t_mean_10_90, aes(x = era, y = val))  +
   geom_line(aes(linetype = rcp, colour = stat)) +
-  ggtitle("RCP statistics for long-term means of temperature") +
+  # ggtitle("RCP statistics for long-term means of temperature") +
   labs(x = "Year", y = "Temperature, deg C") +
   scale_colour_manual(labels = c("10th percentile", "50th percentile", 
                                  "90th percentile", "Maximum", "Minimum"), 
@@ -855,7 +861,7 @@ Our simple annual flow sensitivity equation is used to compute average annual fl
 
 b_p <- -0.204
 b_p2 <- 1.039
-b_dt <- -0.051
+# b_dt <- -0.051
 b_qlag <- 0.144
 sey_regression <- 0.159 # std error of the estimate from regression
 
@@ -1182,6 +1188,16 @@ q_cc90_long <- q_cc90 %>%
                 -dqrlt35, -dqrlt65, -dqrmean) %>%
   tidyr::gather(key = "stat", value = "val", -era)
 
+q_cc90_mm <- q_cc90 %>%
+  mutate(q01 = round(dqrlt01*qbar, 0),
+         q02 = round(dqrlt02*qbar, 0),
+         q10 = round(dqrlt10*qbar, 0),
+         q50 = round(dqrlt50*qbar, 0),
+         q90 = round(dqrlt90*qbar, 0),
+         q98 = round(dqrlt98*qbar, 0),
+         q99 = round(dqrlt99*qbar, 0)) %>%
+  select(era, q01, q02, q10, q50, q90, q98, q99)
+
 q_cc70 <- q_cc70.runs.df %>%
     filter(!(run == "obs") & !(run == "obs_prism")) %>%
   group_by(era) %>%
@@ -1214,6 +1230,16 @@ q_cc70_long <- q_cc70 %>%
   dplyr::select(-dqrcount, -dqrsd, -pltave, -tltave,
                 -dqrlt35, -dqrlt65, -dqrmean) %>%
   tidyr::gather(key = "stat", value = "val", -era)
+
+q_cc70_mm <- q_cc70 %>%
+  mutate(q01 = round(dqrlt01*qbar, 0),
+         q02 = round(dqrlt02*qbar, 0),
+         q10 = round(dqrlt10*qbar, 0),
+         q50 = round(dqrlt50*qbar, 0),
+         q90 = round(dqrlt90*qbar, 0),
+         q98 = round(dqrlt98*qbar, 0),
+         q99 = round(dqrlt99*qbar, 0)) %>%
+  select(era, q01, q02, q10, q50, q90, q98, q99)
 
 q_cc50 <- q_cc50.runs.df %>%
     filter(!(run == "obs") & !(run == "obs_prism")) %>%
@@ -1248,6 +1274,16 @@ q_cc50_long <- q_cc50 %>%
                 -dqrlt35, -dqrlt65, -dqrmean) %>%
   tidyr::gather(key = "stat", value = "val", -era)
 
+q_cc50_mm <- q_cc50 %>%
+  mutate(q01 = round(dqrlt01*qbar, 0),
+         q02 = round(dqrlt02*qbar, 0),
+         q10 = round(dqrlt10*qbar, 0),
+         q50 = round(dqrlt50*qbar, 0),
+         q90 = round(dqrlt90*qbar, 0),
+         q98 = round(dqrlt98*qbar, 0),
+         q99 = round(dqrlt99*qbar, 0)) %>%
+  select(era, q01, q02, q10, q50, q90, q98, q99)
+
 q_cc30 <- q_cc30.runs.df %>%
     filter(!(run == "obs") & !(run == "obs_prism")) %>%
   group_by(era) %>%
@@ -1280,6 +1316,16 @@ q_cc30_long <- q_cc30 %>%
   dplyr::select(-dqrcount, -dqrsd, -pltave, -tltave,
                 -dqrlt35, -dqrlt65, -dqrmean) %>%
   tidyr::gather(key = "stat", value = "val", -era)
+
+q_cc30_mm <- q_cc30 %>%
+  mutate(q01 = round(dqrlt01*qbar, 0),
+         q02 = round(dqrlt02*qbar, 0),
+         q10 = round(dqrlt10*qbar, 0),
+         q50 = round(dqrlt50*qbar, 0),
+         q90 = round(dqrlt90*qbar, 0),
+         q98 = round(dqrlt98*qbar, 0),
+         q99 = round(dqrlt99*qbar, 0)) %>%
+  select(era, q01, q02, q10, q50, q90, q98, q99)
 
 q_cc10 <- q_cc10.runs.df %>%
     filter(!(run == "obs") & !(run == "obs_prism")) %>%
@@ -1314,6 +1360,16 @@ q_cc10_long <- q_cc10 %>%
                 -dqrlt35, -dqrlt65, -dqrmean) %>%
   tidyr::gather(key = "stat", value = "val", -era)
 
+q_cc10_mm <- q_cc10 %>%
+  mutate(q01 = round(dqrlt01*qbar, 0),
+         q02 = round(dqrlt02*qbar, 0),
+         q10 = round(dqrlt10*qbar, 0),
+         q50 = round(dqrlt50*qbar, 0),
+         q90 = round(dqrlt90*qbar, 0),
+         q98 = round(dqrlt98*qbar, 0),
+         q99 = round(dqrlt99*qbar, 0)) %>%
+  select(era, q01, q02, q10, q50, q90, q98, q99)
+
 q_ccall <- q_met.fannual.df %>%
   filter(!(run == "obs") & !(run == "obs_nclim")) %>%
     group_by(era) %>%
@@ -1342,6 +1398,22 @@ q_ccall <- q_met.fannual.df %>%
             tltave = round(mean(tave_annual), 2)
               ) %>%
   ungroup()
+
+# Create q_ccall_mm for report table
+q_ccall_mm <- q_ccall %>%
+  mutate(q005_mm = round(dqrlt005*qbar, 0),
+         q01_mm = round(dqrlt01*qbar, 0),
+         q02_mm = round(dqrlt02*qbar, 0),
+         q10_mm = round(dqrlt10*qbar, 0),
+         q50_mm = round(dqrlt50*qbar, 0),
+         q90_mm = round(dqrlt90*qbar, 0),
+         q98_mm = round(dqrlt98*qbar, 0),
+         q99_mm = round(dqrlt99*qbar, 0),
+         q995_mm = round(dqrlt995*qbar, 0)
+  ) %>%
+  select(era, q005_mm, q01_mm, q02_mm, q10_mm, q50_mm, 
+         q90_mm, q98_mm, q99_mm, q995_mm)
+
 
 # Create q_ccall_long for plotting --------------------------------------------
 q_ccall_long <- q_ccall %>%
@@ -1447,10 +1519,15 @@ knitr::kable(q_summary)
 ```
 
 ```{r}
+knitr::kable(q_ccall_mm)
+```
+
+
+```{r}
 ggplot(data = q_ccall_long, aes(x = era, y = val))  +
   geom_line(aes(colour = stat)) +
-  ggtitle("Projected trends in flow percentiles") +
-  scale_y_continuous(name = "Flow, mm/year", 
+  # ggtitle("Projected trends in flow percentiles") +
+  scale_y_continuous(name = "Annual flow, mm/year", 
                      limits = c(0, 800), breaks = seq(0, 800, 100)) +
   scale_x_continuous(name = "Year",
                      breaks = c(1960, 1990, 2020, 2050, 2080)) +
@@ -1491,7 +1568,8 @@ lfalls_annual_1896to2009.df0 <- lfalls_annual.df0 %>%
   filter(year >= 1896 & year < 2010) %>%
   arrange(q_obs_frac) %>%
   # dplyr::mutate(quantiles = round(cume_dist(q_obs_frac), 5))
-    dplyr::mutate(quantiles = round(row_number(q_obs_frac)/(n_flows + 1), 5))
+    # using Weibull = R type 6
+    dplyr::mutate(quantiles = round(row_number(q_obs_frac)/(n_flows + 1), 5)) # Weibull = type 6
 
 # Apply quantile mapping  -----------------------------------------------------
 
@@ -1556,7 +1634,8 @@ lfalls_annual_1896to2009.df <- qscale_1896to2009.df0 %>%
          quantiles_orig) %>%
     arrange(q_obs_frac) %>%
   # dplyr::mutate(quantiles = round(cume_dist(q_obs_frac), 5))
-    dplyr::mutate(quantiles = round(row_number(q_obs_frac)/(n_flows + 1), 5))
+  # using Weibull = R type 6
+    dplyr::mutate(quantiles = round(row_number(q_obs_frac)/(n_flows + 1), 5)) 
 
 # Add quantile mapping values
 qscaleall <- qm_ccall %>%
@@ -1799,7 +1878,7 @@ write_csv(trib_flows_ccall, paste(write_path,
 
 ```
 
-## Plot some cdf's for q
+## Plot some empirical cdf's for q. Note this is slightly different than quantile plot. Heslel and Hirsch say the ecdf, probability = p(i) = i/n. For the default quantiles in R, p(i) = (i-1)/(n-1).
 
 ```{r}
 # lfalls_annual_1896to2009.df0 has actual flows - with the effect of climate
@@ -1828,34 +1907,58 @@ qall_recent_cdf <- q_met.fannual.df %>%
   mutate(q_mm = qfrac*qbar, dataset = "q_recent_allruns") %>%
   select(year, dataset, q_mm)
 
-# qall_2055_cdf <- q_met.fannual.df %>%
-#   filter(era == 2055) %>%
-#   mutate(q_mm = qfrac*qbar, dataset = "q_2055_allruns") %>%
-#   select(year, dataset, q_mm)
-
-myplot_base_cdf0 <- rbind(lfalls_1896to1979_cdf, lfalls_1950to1979_cdf)
-myplot_base_cdf <- rbind(myplot_base_cdf0, qall_base_cdf)
+myplot_base_cdf0 <- rbind(lfalls_1896to1979_cdf, qall_base_cdf)
+myplot_base_cdf <- rbind(myplot_base_cdf0, lfalls_1950to1979_cdf)
 myplot_recent_cdf <- rbind(lfalls_1980to2009_cdf, qall_recent_cdf)
 
-ggplot(myplot_base_cdf, aes(q_mm, colour = dataset)) + stat_ecdf()
+# ggplot(myplot_base_cdf0, aes(q_mm, colour = dataset)) + 
+#   stat_ecdf() +
+#   scale_y_continuous(name = "Cumulative frequency",
+#                      breaks = c(0.0, 0.25, 0.50, 0.75, 1.00)) +
+#   scale_x_continuous(name = "Annual flow, mm/year",
+#                      breaks = c(0, 250, 500, 750, 1000)) + 
+#   scale_colour_manual(labels = c("Actual, 1896-1979", 
+#                                  "Predicted, 1950-1979"), 
+#                       name = "Dataset",
+#                       values = c("blue", "deepskyblue1"))
 
-ggplot(myplot_recent_cdf, aes(q_mm, colour = dataset)) + stat_ecdf()
+ggplot(myplot_base_cdf, aes(q_mm, colour = dataset)) + 
+  stat_ecdf() +
+  scale_y_continuous(name = "Cumulative frequency",
+                     breaks = c(0.0, 0.25, 0.50, 0.75, 1.00)) +
+  scale_x_continuous(name = "Annual flow, mm/year",
+                     breaks = c(0, 250, 500, 750, 1000)) + 
+  scale_colour_manual(labels = c("Actual, 1896-1979",
+                                 "Actual, 1950-1979",
+                                 "Predicted, 1950-1979"), 
+                      name = "Dataset",
+                      values = c("blue", "orchid2", "deepskyblue1"))
 
-# How about applying the Kolmogorov-Smirnov test?
-#   - to the 2 sim and obs cdf's for 1980-2009
+# ggplot(myplot_recent_cdf, aes(q_mm, colour = dataset)) + 
+#   stat_ecdf() +
+#   scale_y_continuous(name = "Cumulative frequency",
+#                      breaks = c(0.0, 0.25, 0.50, 0.75, 1.00)) +
+#   scale_x_continuous(name = "Annual flow, mm/year",
+#                      breaks = c(0, 250, 500, 750, 1000)) + 
+#   scale_colour_manual(labels = c("Actual, 1980-2009", "Predicted, 1980-2009"), 
+#                       name = "Dataset",
+#                       values = c("blue", "deepskyblue1"))
 
-q_obs1 <- as.vector(lfalls_1896to1979_cdf$q_mm)
-q_obs2 <- as.vector(lfalls_1950to1979_cdf$q_mm)
-kstest_historical_q <- ks.test(q_obs1, q_obs2, alternative = "two.sided") 
 
-q_obs <- as.vector(lfalls_1896to1979_cdf$q_mm)
-q_sim <- as.vector(qall_base_cdf$q_mm)
-kstest_base_q <- ks.test(q_sim, q_obs, alternative = "two.sided") 
-
-q_obs <- as.vector(lfalls_1980to2009_cdf$q_mm)
-q_sim <- as.vector(qall_recent_cdf$q_mm)
-kstest_recent_q <- ks.test(q_sim, q_obs, alternative = "two.sided") 
-
+# # How about applying the Kolmogorov-Smirnov test?
+# #   - to the 2 sim and obs cdf's for 1980-2009
+# 
+# q_obs1 <- as.vector(lfalls_1896to1979_cdf$q_mm)
+# q_obs2 <- as.vector(lfalls_1950to1979_cdf$q_mm)
+# kstest_historical_q <- ks.test(q_obs1, q_obs2, alternative = "two.sided") 
+# 
+# q_obs <- as.vector(lfalls_1896to1979_cdf$q_mm)
+# q_sim <- as.vector(qall_base_cdf$q_mm)
+# kstest_base_q <- ks.test(q_sim, q_obs, alternative = "two.sided") 
+# 
+# q_obs <- as.vector(lfalls_1980to2009_cdf$q_mm)
+# q_sim <- as.vector(qall_recent_cdf$q_mm)
+# kstest_recent_q <- ks.test(q_sim, q_obs, alternative = "two.sided") 
 
 ```
 # ```{r}

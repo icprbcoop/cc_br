@@ -1,0 +1,7 @@
+Period: 1950Jan through 1999Dec
+Latitude bounds: (37.5, 40.5)
+Longitude bounds: (279.5, 284.5)
+
+Rows: [600] time, days from 1950-1-1
+Cols: First two columns: (Year, Mo), then
+Cols: [1] projection, <scenario.model.run>

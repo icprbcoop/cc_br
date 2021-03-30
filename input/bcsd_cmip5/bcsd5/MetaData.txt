@@ -1,0 +1,27 @@
+Product:               Bias-corrected statistically downscaled GCM data
+Variables:             tas       pr        tasmin    tasmax    
+ Statistics:           Spatial Mean
+Period:                1950Jan through 2099Dec
+Resolution:            1/8 degree
+Latitude bounds:       (38.0, 40.0)
+Longitude bounds:      (-79.625, -76.875)
+Area within bounds:    52849 km^2 (approx)
+Dimensions:         
+ Times:                1800
+ Latitudes:            16
+ Longitudes:           22
+ Projections:          231
+
+Catchment Info (based on 1/8 degree cells):
+ Outlet cell:          (38.9375, -77.1875)
+ Trib cells:           197
+ Trib area (approx):   29515 km^2
+
+Global attributes
+-----------------
+Conventions:           GDT 1.2
+authors:               Bridget Thrasher, Ed Maurer
+description:           Bias-corrected and downscaled GCM data
+creation_date:         2012
+institution:           Climate Analytics Group, Santa Clara U.
+SurfSgnConvention:     Traditional

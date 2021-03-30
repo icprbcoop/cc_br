@@ -1,0 +1,104 @@
+netcdf tmp_mask.tasmin {
+dimensions:
+	longitude = 22 ;
+	nb2 = 2 ;
+	latitude = 16 ;
+variables:
+	float longitude(longitude) ;
+		longitude:standard_name = "longitude" ;
+		longitude:long_name = "Longitude" ;
+		longitude:units = "degrees_east" ;
+		longitude:axis = "X" ;
+		longitude:bounds = "longitude_bnds" ;
+	float longitude_bnds(longitude, nb2) ;
+	float latitude(latitude) ;
+		latitude:standard_name = "latitude" ;
+		latitude:long_name = "Latitude" ;
+		latitude:units = "degrees_north" ;
+		latitude:axis = "Y" ;
+		latitude:bounds = "latitude_bnds" ;
+	float latitude_bnds(latitude, nb2) ;
+	float tasmin(latitude, longitude) ;
+		tasmin:long_name = "monthly_avg_tasmin" ;
+		tasmin:units = "C" ;
+		tasmin:_FillValue = 1.e+20f ;
+		tasmin:name = "tasmin" ;
+		tasmin:missing_value = 1.e+20f ;
+
+// global attributes:
+		:CDI = "Climate Data Interface version 1.5.6 (http://code.zmaw.de/projects/cdi)" ;
+		:Conventions = "CF-1.0" ;
+		:history = "Thu May 08 12:25:30 2014: cdo monmean gridded_obs/daily/gridded_obs.daily.Tmin.1950.nc gridded_obs/monthly/gridded_obs.monthly.Tmin.1950.nc" ;
+		:CDO = "Climate Data Operators version 1.5.6.1 (http://code.zmaw.de/projects/cdo)" ;
+data:
+
+ longitude = -79.5625, -79.4375, -79.3125, -79.1875, -79.0625, -78.9375, 
+    -78.8125, -78.6875, -78.5625, -78.4375, -78.3125, -78.1875, -78.0625, 
+    -77.9375, -77.8125, -77.6875, -77.5625, -77.4375, -77.3125, -77.1875, 
+    -77.0625, -76.9375 ;
+
+ longitude_bnds =
+  -79.625, -79.5,
+  -79.5, -79.375,
+  -79.375, -79.25,
+  -79.25, -79.125,
+  -79.125, -79,
+  -79, -78.875,
+  -78.875, -78.75,
+  -78.75, -78.625,
+  -78.625, -78.5,
+  -78.5, -78.375,
+  -78.375, -78.25,
+  -78.25, -78.125,
+  -78.125, -78,
+  -78, -77.875,
+  -77.875, -77.75,
+  -77.75, -77.625,
+  -77.625, -77.5,
+  -77.5, -77.375,
+  -77.375, -77.25,
+  -77.25, -77.125,
+  -77.125, -77,
+  -77, -76.875 ;
+
+ latitude = 38.0625, 38.1875, 38.3125, 38.4375, 38.5625, 38.6875, 38.8125, 
+    38.9375, 39.0625, 39.1875, 39.3125, 39.4375, 39.5625, 39.6875, 39.8125, 
+    39.9375 ;
+
+ latitude_bnds =
+  38, 38.125,
+  38.125, 38.25,
+  38.25, 38.375,
+  38.375, 38.5,
+  38.5, 38.625,
+  38.625, 38.75,
+  38.75, 38.875,
+  38.875, 39,
+  39, 39.125,
+  39.125, 39.25,
+  39.25, 39.375,
+  39.375, 39.5,
+  39.5, 39.625,
+  39.625, 39.75,
+  39.75, 39.875,
+  39.875, 40 ;
+
+
+ tasmin =
+   _, _, _, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, _, _, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, 
+   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, _, _, 
+   _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, _, _, _, _, _, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, 
+   _, _, _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 
+   _, _, _, _, _, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, _, _, 
+   _, _, _, _, _, _, _, _, _, _, _, _, 1, 1, 1, 1, 1, 1, _, _, _, _ ;
+}
