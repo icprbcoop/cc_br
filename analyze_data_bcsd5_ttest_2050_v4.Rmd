@@ -40,10 +40,10 @@ b_dt0 <- -0.051
 dt_sd <- 0.025
 b_dt <- b_dt0
 # b_dt <- b_dt0 + dt_sd # _higher
-#                                                                                                                                                                                                                                                                                                                                                                 b_dt <- b_dt0 - dt_sd # _lower
+# b_dt <- b_dt0 - dt_sd # _lower
 
 # Flow output file version number and date
-output_version <- "v3_2050"
+output_version <- "v4_2050"
 output_date <- today()
 
 ```
@@ -1566,6 +1566,17 @@ qscale_1896to2009.df <- qscaleall %>%
          qscaleall_to1995, qscaleall_to2022, qscaleall_to2050,
          qscaleall_to2082) %>%
   arrange(year)
+
+# qscale_1896to2009.df has flow change factors, by historical year
+# 2021-06-29 - 2050 flow change factors for Josh Weiss
+write_path <- "output/"
+write_csv(qscale_1896to2009.df, paste(write_path, 
+                                    "ICPRB_to_JWeiss_2050_flow_change_factors_",
+                                    output_version, "_",
+                                    output_date,
+                                    ".csv", sep = ""),
+          append = FALSE,
+          col_names = TRUE)
 
 # Callect other scale factors for display only --------------------------------
 
