@@ -1074,10 +1074,11 @@ q.rcp.stats.long <- q.rcpmedians %>%
 
 q_mean_sd <- q.rcp.stats.long %>%
     dplyr::filter(stat == "qltmean_rcpmedian" | stat == "qltsd_rcpmedian")
-q_q10_q90 <- q.rcp.stats.long %>%
-    dplyr::filter(stat == "qlt10_rcpmedian" | stat == "qlt25_rcpmedian"
+q_q05_q95 <- q.rcp.stats.long %>%
+  dplyr::filter(!(rcp == "obs_br" | rcp == "obs_nclim")) %>%
+    dplyr::filter(stat == "qlt05_rcpmedian" | stat == "qlt25_rcpmedian"
                   | stat == "qlt50_rcpmedian" | stat == "qlt75_rcpmedian" 
-                  | stat == "qlt90_rcpmedian" | stat == "qltmin_rcpmedian")
+                  | stat == "qlt95_rcpmedian")
 
 qfrac_ltmean.stats.long <- qfrac_ltmean.stats %>%
   tidyr::gather(key = "stat", value = "val", -era)
@@ -1097,12 +1098,12 @@ First, a table of the stats for the filtered runs - to allow comparison of obser
 knitr::kable(qpt_display)
 ```
 
-```{r include=FALSE}
+```{r include=TRUE}
 # ggplot(data = q_mean_sd, aes(x = era, y = val))  +
 #   geom_line(aes(linetype = rcp, colour = stat)) +
 #   ggtitle("dq medians by RCP of filtered run mins and stdevs") +
 #   labs(x = "Year", y = "Percent change in flow from mean baseline")
-ggplot(data = q_q10_q90, aes(x = era, y = val))  +
+ggplot(data = q_q05_q95, aes(x = era, y = val))  +
   geom_line(aes(linetype = rcp, colour = stat)) +
   ggtitle("Medians of filtered runs long-term quantiles") +
   labs(x = "Year", y = "Percent change in flow from mean baseline")
