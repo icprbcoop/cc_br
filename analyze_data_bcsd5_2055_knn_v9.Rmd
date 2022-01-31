@@ -772,11 +772,8 @@ met.annual.withbase.df <- left_join(met.annual.df0, met.annual.base,
 K <- 8 # K for the K-NN method ~ sqrt(n)
 M <- 10 # number of runs in a pool; used m=10 for EWRI pres
 nts <- 30*M # length of each pooled run time series is 30*M
-Np <- 200 # number of pooled run time series; used Np = 500 for EWRI present.
+Np <- 100 # number of pooled run time series; used Np = 500 for EWRI present.
 eras <- c(1965, 1995, 2025, 2055, 2085)
-
-# RCP's for pooled data
-rcps <- c("rcp26", "rcp45", "rcp60", "rcp85")
 
 rcps <- c("rcp26")
 source("create_knn_pooled_ts.R", local=TRUE)
@@ -859,24 +856,24 @@ b_dt <- b_dt0
 # Add an error term with mean=0 and sd = err_regression
 set.seed(406) # used for 2020 ws study
 # set.seed(77)
-nerr <- length(met.fannual.df0$run)
+nerr <- length(met.annual.df0$run)
 err <-  rnorm(nerr, 0, sey_regression)
 err <- as.data.frame(err)
 colnames(err) <- c("err_term")
-met.fannual.df <- bind_cols(met.fannual.df0, err)
+met.annual.df <- bind_cols(met.annual.df0, err)
 
 # transform to form of variables in CRF
-dq_met.fannual.df00 <- met.fannual.df %>%
+dq_met.annual.df00 <- met.annual.df %>%
   arrange(run, year) %>%
   mutate(dpfrac = round((pave_annual-pbar)/pbar, 3),
          dt = round((tave_annual - tbar), 3),
          dqfrac = if_else(year == 1950, 0.00, -9.99),
          dqfrac_lag = lag(dqfrac, 1)) 
 
-dq_met.fannual.df0 <- dq_met.fannual.df00 %>%
+dq_met.annual.df0 <- dq_met.annual.df00 %>%
   select(year, era, run, rcp, dpfrac, dt, dqfrac, dqfrac_lag, err_term)
 for (iyear in 1951:2099) {
-  dq_met.fannual.df0 <- dq_met.fannual.df0 %>%
+  dq_met.annual.df0 <- dq_met.annual.df0 %>%
     mutate(dqfrac = if_else(year == iyear,
                            b_dp*dpfrac + b_dp2*dpfrac^2 + 
                              b_dt*dt + b_dqlag*dqfrac_lag + err_term,
@@ -885,7 +882,7 @@ for (iyear in 1951:2099) {
 }
 
 # Compute long-term (30-year) quantiles for each filtered run -----------------
-dq.frun.ltstats30.df <- dq_met.fannual.df0 %>%
+dq.run.ltstats30.df <- dq_met.annual.df0 %>%
   group_by(run, era, rcp) %>%
   summarise(dqlt90 = quantile(dqfrac, probs = 0.90, na.rm = TRUE),
             dqlt75 = quantile(dqfrac, probs = 0.75, na.rm = TRUE),
@@ -899,14 +896,14 @@ dq.frun.ltstats30.df <- dq_met.fannual.df0 %>%
 # Make dataframe for ggplot geom_boxplot---------------------------------------
 #   - testing making box plots on just dqlt10
 #   - and rcps is 1 member list with RCP used for pools
-dq.frun.ltstats30.long.df <- dq.frun.ltstats30.df %>%
+dq.run.ltstats30.long.df <- dq.run.ltstats30.df %>%
   select(-run, -dqlt75, -dqlt25) %>%
   tidyr::gather(key = "stat", value = "val", -rcp, -era) %>%
   arrange(era)
 
 # Prepare for graphing q by percentile by RCP----------------------------------
 #   - summarise lt stats by rcp
-q.rcpmedians <- dq.frun.ltstats30.df %>%
+q.rcpmedians <- dq.run.ltstats30.df %>%
   group_by(rcp, era) %>% 
   mutate(qlt10 = qbar*dqlt10 + qbar,
          qlt25 = qbar*dqlt25 + qbar,
@@ -923,6 +920,7 @@ q.rcpmedians <- dq.frun.ltstats30.df %>%
   ungroup()
 
 q.rcp.ltstats30.long00 <- q.rcpmedians %>%
+  filter(rcp %in% c("rcp26", "rcp45", "rcp60", "rcp85")) %>%
   tidyr::gather(key = "stat", value = "val", -rcp, -era)
 
 q_q10_q90 <- q.rcp.ltstats30.long00 %>%
@@ -963,6 +961,14 @@ ggplot(data = q_q10_q90, aes(x = era, y = val))  +
 # SECOND, flows for each pool--------------------------------------------------
 #  - starting with met_pooled_runs_annual_df (pave_annual, tave_annual, ...)
 #  - add an error term with mean=0 and sd = err_regression
+
+#******************************************************************************
+# Again reuse code:
+
+met_pooled_runs_annual_df <- met_pooled_runs_annual_rcp_all
+# rcps <- "rcp45"
+rcps <- c("rcp26", "rcp45", "rcp60", "rcp85")
+
 set.seed(406) # used for 2020 ws study
 # set.seed(77)
 nerr <- length(met_pooled_runs_annual_df$run)
@@ -993,6 +999,8 @@ for (iiyear in 2:nts) { # length of pooled run time series is 30*m = nts
 }
 
 # Add q (mm), computed from dqfrac = (q-qbar)/qbar
+# q_met_pooled_annual_df has the 30*M year ts's for q, p, t, in mm, mm, deg C
+# It also has dqfrac = (q - qbar)/qbar, dp and dt
 q_met_pooled_annual_df <-dq_met_pooled_annual_df0 %>%
   mutate(qave_annual = dqfrac*qbar + qbar) %>%
   select(era, pool, irun, iyear, run, rcp,
@@ -1082,7 +1090,7 @@ dq_fpools_ltstats30m_long_df <- dq_fpools_ltstats30m_df0 %>%
   mutate(type = "300-yr") %>%
   select(era, type, stat, val)
 
-dq_ltstats_compare_df <- dq.frun.ltstats30.long.df %>%
+dq_ltstats_compare_df <- dq.run.ltstats30.long.df %>%
   mutate(type = "30-yr") %>%
   bind_rows(dq_fpools_ltstats30m_long_df) %>%
   mutate(era = as.character(era))
@@ -1092,7 +1100,7 @@ dq_ltstats_compare_df <- dq.frun.ltstats30.long.df %>%
 ggplot(data = q.rcp.stats.long, aes(x = era, y = val))  +
   geom_line(aes(linetype = type, colour = stat)) +
   # ggtitle("Low sensitivity of flow to temperature change") +
-  ggtitle("Medium sensitivity of flow to temperature change, nClim filter") +
+  ggtitle("Medium sensitivity of flow to temperature change") +
   # ggtitle("High sensitivity of flow to temperature change") +
   scale_y_continuous(name = "Annual flow, mm/year", 
                      limits = c(0, 800)) +
@@ -1113,6 +1121,82 @@ ggplot(data = dq_ltstats_compare_df, aes(era, val)) +
    geom_boxplot(aes(colour = type)) +
   facet_grid(rows = vars(stat))
   
+```
+
+
+```{r}
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+# PLOT CDF OF dqfrac FOR POOL MEDIANS VS HISTORICAL OBSERVATIONS
+# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+
+# First compute medians of pools-----------------------------------------------
+# Remember length of time series of each pool is nts
+#    and flow variable is dqfrac = (q_mm - qbar)/qbar
+
+pool_medians_df000 <- q_met_pooled_annual_df %>%
+  filter(era == 1965) %>%
+  filter(!(iyear==1)) %>%
+  select(rcp, era, pool, iyear, dqfrac) %>%
+  arrange(pool, dqfrac) %>%
+  mutate(irow0 = row_number() - 1, 
+         irow = as.integer(round((irow0/(nts-1) - floor(irow0/(nts-1)))*(nts-1), 0))) %>%
+  select(pool, irow, dqfrac)
+
+pool_medians_df00 <- tidyr::pivot_wider(pool_medians_df000, names_from = pool, values_from = dqfrac,
+                            names_prefix = "pool")
+
+pool_medians_df0 <- pool_medians_df00 %>%
+  rowwise() %>%
+  mutate(dqfrac = median(c_across(where(is.numeric)))) %>%
+  select(irow, dqfrac)
+
+pool_medians_df <- pool_medians_df0 %>%
+  mutate(Legend = "pool_medians") %>%
+  select(Legend, dqfrac)
+
+# Prepare pre-climate change historical flow data for plotting
+lfalls_annual_df0 <- lfalls_annual.df00 %>%
+  filter(year < 1980 & year > 1895) %>%
+  mutate(Legend = "observed_historical", dqfrac = (q_mm - qbar)/qbar) %>%
+  arrange(dqfrac) %>%
+  select(Legend, dqfrac)
+
+plot_cdfs0 <- rbind(lfalls_annual_df0, pool_medians_df)
+
+# Prepare base period historical flow data for plotting
+lfalls_annual_base0 <- lfalls_annual.df00 %>%
+  filter(year < 1980 & year > 1949) %>%
+  mutate(Legend = "observed_base", dqfrac = (q_mm - qbar)/qbar) %>%
+  arrange(dqfrac) %>%
+  select(Legend, dqfrac)
+
+plot_cdfs <- rbind(plot_cdfs0, lfalls_annual_base0)
+
+ggplot(plot_cdfs, aes(dqfrac, colour = Legend, size = Legend, shape = Legend)) + 
+  stat_ecdf(geom = "point") +
+  scale_y_continuous(name = "Cumulative frequency",
+                     breaks = c(0.0, 0.25, 0.50, 0.75, 1.00)) +
+  scale_x_continuous(name = "Percent flow change",
+                     limits = c(-1.0, 1.5),
+                     breaks = c(-1.0, 0.0, 1.0)) + 
+  scale_size_manual(labels = c("Observed, 1950-1979",
+                                 "Observed, 1896-1979",
+                                 "Simulated, 1950-1979"),
+                    name = "Dataset",
+    values = c(2, 1, 0.25)) +
+  scale_shape_manual(labels = c("Observed, 1950-1979",
+                                 "Observed, 1896-1979",
+                                 "Simulated, 1950-1979"),
+                    name = "Dataset",
+                    values = c(1, 1, 1)) +
+  scale_colour_manual(labels = c("Observed, 1950-1979",
+                                 "Observed, 1896-1979",
+                                 "Simulated, 1950-1979"),
+                    name = "Dataset",
+                    values = c("grey1", "grey30", "grey60"))
+
 ```
 
 ```{r}

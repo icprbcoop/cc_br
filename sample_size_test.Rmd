@@ -1,0 +1,32 @@
+---
+title: "Sample size test"
+author: "C Schultz"
+date: "1/25/2022"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# This is just a simple test of the impact of sample size on the 90th percentile
+
+results_df <- data.frame(p90_30 = numeric(), p90_300 = numeric())
+for(i in 1:1000) {
+  sample30 <- rnorm(30)
+  sample300 <- rnorm(300)
+  test30_df <- data.frame(x = "size30", y = sample30)
+  test300_df <- data.frame(x = "size300", y = sample300)
+  stat90_30 <- quantile(test30_df$y, probs = 0.90)
+  stat90_300 <- quantile(test300_df$y, probs = 0.90)
+  temp <- data.frame(p90_30=stat90_30, p90_300 = stat90_300)
+  results_df <- rbind(results_df, temp)
+}
+
+round(mean(results_df$p90_30), 2)
+round(mean(results_df$p90_300), 2)
+          
+# Yes! - the mean of the 90th percentile value is definitely higher for the n=300 samples
+
+```
