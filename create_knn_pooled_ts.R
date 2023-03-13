@@ -140,7 +140,7 @@ for(iera in other_eras) { # for the other 4 eras
       # add to df
       met_pooled_runs_annual_df <- rbind(met_pooled_runs_annual_df, 
                                          met_pooled_run_next00)
-      met_pooled_runs_annual_df <- met_pooled_runs_annual_df
+      # met_pooled_runs_annual_df <- met_pooled_runs_annual_df
       
     } # for all runs in the pool
   } # all pooled run time series

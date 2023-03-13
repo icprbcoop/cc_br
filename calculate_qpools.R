@@ -81,11 +81,13 @@ dq_pools_ltstats30m_df0 <- full_join(qpt_pool_ltstats30m_df00,
          -dqltmean, -dqltsd, -dqltmin, -dqltmax) %>%
   relocate(era)
 
-# Prepare for box plots--------------------------------------------------------
+# Prepare for plots------------------------------------------------------------ 
+rcps_temp <- rcps
+if(length(rcps) > 1) {rcps_temp <- "rcp_all"}
 dq_pools_ltstats30m_long_df <- dq_pools_ltstats30m_df0 %>%
-  select(era, dqlt10,  dqlt25, dqlt50, dqlt75, dqlt90) %>%
+  select(era, dqlt01, dqlt10,  dqlt25, dqlt50, dqlt75, dqlt90, dqlt99) %>%
   tidyr::gather(key = "stat", value = "val", -era) %>%
-  mutate(type = "300-yr", rcp = rcps) %>%
+  mutate(type = "300-yr", rcp = rcps_temp) %>%
   select(era, rcp, type, stat, val)
 
 #******************************************************************************
