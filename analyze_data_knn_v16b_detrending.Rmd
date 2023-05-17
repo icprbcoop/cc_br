@@ -1229,7 +1229,7 @@ qa_met_tltsd_rcp60_df <- left_join(qa_met_tltsd_run_rcp60_df0, qa_met_tltsd_pool
 # you can see this in qa_met_tltsd_rcp60_df. Look at graphs of pool 4:
 qa_graph_df0 <- met_pool_runs_by_rcp_df0 %>%
   filter(rcp == "rcp45") %>%  
-  filter(pool == 1) %>%
+  filter(pool == 4) %>%
   filter(era == 2085) %>%
   mutate(irunc = as.character(irun)) %>%
   select(iyear, irunc, pave_annual, pdtr, tave_annual, tdtr)
@@ -1375,8 +1375,8 @@ temp_compare_ltstats_long <- rbind(temp_run_ltstats30_long, temp_pool_ltstats30M
 precip_compare_ltstats_plot <- precip_compare_ltstats_long %>%
   filter(!(rcp=="rcpall")) %>%
   filter(stat %in% c("pdt05", "pdt25", "pdt50", "pdt75", "pdt95"))
-ggplot(data = precip_compare_ltstats_plot, aes(era, value), notch = TRUE) +
-   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.40) +
+ggplot(data = precip_compare_ltstats_plot, aes(era, value)) +
+   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.40, notch = TRUE) +
   # guides(color = guide_legend(reverse=TRUE)) +
   theme(axis.text.x = element_text(size = 7), axis.text.y = element_text(size = 8)) +
   ylab(label = "Annual precipitation, mm") +
@@ -1392,8 +1392,8 @@ ggplot(data = precip_compare_ltstats_plot, aes(era, value), notch = TRUE) +
 temp_compare_ltstats_plot <- temp_compare_ltstats_long %>%
   filter(!(rcp=="rcpall")) %>%
   filter(stat %in% c("tdt05", "tdt25", "tdt50", "tdt75", "tdt95"))
-ggplot(data = temp_compare_ltstats_plot, aes(era, value), notch = TRUE) +
-   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.25) +
+ggplot(data = temp_compare_ltstats_plot, aes(era, value)) +
+   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.25, notch=TRUE) +
   theme(axis.text.x = element_text(size = 7), axis.text.y = element_text(size = 8)) +
   ylab(label = "Annual temperature, deg C") +
   xlab(label = element_blank()) +
@@ -1687,7 +1687,7 @@ pbar <- 991 # mm
 b_dt0 <- -0.054
 dt_sd <- 0.025
 b_dt <- b_dt0
-# b_dt <- b_dt0 + dt_sd # _low sensitivity
+b_dt <- b_dt0 + dt_sd # _low sensitivity
 # b_dt <- b_dt0 - dt_sd # _high sensitivity
 
 # FIRST compute flows for each run---------------------------------------------
@@ -1980,7 +1980,7 @@ q_ltstats_rcp_compare_table3 <- q_ltstats_rcp_compare_long_df %>%
 #    may want to look at: https://waterdata.usgs.gov/blog/boxplots/
 
 ggplot(data = dq_ltstats_compare_df, aes(era, val)) +
-   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.25) +
+   geom_boxplot(aes(colour = type), outlier.size = 0.25, size = 0.25, notch = TRUE) +
   theme(axis.text.x = element_text(size = 7), axis.text.y = element_text(size = 8)) +
   ylab(label = "Fractional change in flow") +
   xlab(label = element_blank()) +
